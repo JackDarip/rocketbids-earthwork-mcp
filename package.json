@@ -6,7 +6,18 @@
   "license": "MIT",
   "author": "Jack Askin (RocketBids AI)",
   "homepage": "https://rocketbidsai.com/tools/balance-and-haul-calculator/",
-  "keywords": ["mcp", "model-context-protocol", "earthwork", "cut-and-fill", "excavation", "construction", "estimating", "chatgpt-app", "haul", "dump-truck"],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "earthwork",
+    "cut-and-fill",
+    "excavation",
+    "construction",
+    "estimating",
+    "chatgpt-app",
+    "haul",
+    "dump-truck"
+  ],
   "scripts": {
     "test": "node --experimental-strip-types --test test/engine.test.ts",
     "start": "node --experimental-strip-types src/server.ts"
@@ -17,5 +28,8 @@
     "express": "^5.3.0",
     "zod": "^4.6.7"
   },
-  "engines": { "node": ">=22.6" }
+  "engines": {
+    "node": ">=22.6"
+  },
+  "mcpName": "io.github.JackDarip/rocketbids-earthwork"
 }
