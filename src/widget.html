@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earthwork Balance + Haul</title>
+<style>
+  :root { --navy:#0B1A3D; --navy2:#13285A; --sand:#F3EFE6; --ink:#0B1A3D; --muted:#55607a; --line:#d9d3c4; --cut:#F97316; --fill:#1d8fbf; --bg:#fff; --card:#F3EFE6; }
+  @media (prefers-color-scheme: dark) { :root { --ink:#F3EFE6; --muted:#aab3c7; --line:#2a3a64; --bg:#0B1A3D; --card:#13285A; } }
+  [data-theme="dark"] { --ink:#F3EFE6; --muted:#aab3c7; --line:#2a3a64; --bg:#0B1A3D; --card:#13285A; }
+  [data-theme="light"] { --ink:#0B1A3D; --muted:#55607a; --line:#d9d3c4; --bg:#fff; --card:#F3EFE6; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  .wrap { padding: 14px 16px 12px; }
+  .hd { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .hd b { font-size: 15px; }
+  .hd span { color: var(--muted); font-size: 12px; margin-left:auto; }
+  .big { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin: 4px 0 12px; }
+  .big .n { font-size: 30px; font-weight: 800; letter-spacing:-.5px; }
+  .big .l { color: var(--muted); }
+  .pill { font-size: 12px; font-weight:700; padding: 2px 8px; border-radius: 99px; color:#fff; }
+  .pill.export { background: var(--cut); } .pill.import { background: var(--fill); } .pill.balanced { background:#2f8f5b; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap:8px; margin-bottom: 12px; }
+  .kv { background: var(--card); border-radius: 10px; padding: 8px 10px; }
+  .kv dt { color: var(--muted); font-size: 12px; } .kv dd { margin:0; font-weight:700; font-size: 16px; }
+  table { width:100%; border-collapse: collapse; font-size: 13px; margin-bottom: 10px; }
+  th, td { text-align:right; padding: 6px 6px; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align:left; }
+  th { color: var(--muted); font-weight:600; font-size: 12px; }
+  .gov { font-size: 11px; color: var(--muted); }
+  ul.w { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 12px; }
+  .ft { margin-top: 10px; font-size: 11px; color: var(--muted); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .ft a { color: inherit; }
+  .empty { color: var(--muted); padding: 20px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd"><b>Earthwork Balance + Haul</b><span>RocketBids AI</span></div>
+  <div id="out"><div class="empty">Waiting for the calculation&hellip;</div></div>
+  <div class="ft"><span>Planning estimate. Check factors against the geotech report and your trucks.</span><a href="#" id="method">How it's calculated</a></div>
+</div>
+<script>
+(() => {
+  const METHOD_URL = "https://rocketbidsai.com/tools/earthwork-balance-haul/";
+  let nextId = 1; const pending = new Map();
+  const send = (msg) => window.parent.postMessage(msg, "*");
+  const request = (method, params) => new Promise((resolve, reject) => {
+    const id = nextId++; pending.set(id, { resolve, reject });
+    send({ jsonrpc: "2.0", id, method, params });
+  });
+  const notify = (method, params) => send({ jsonrpc: "2.0", method, params });
+  const fmt = (x) => (x === null || x === undefined) ? "&ndash;" : Number(x).toLocaleString("en-US", { maximumFractionDigits: 1 });
+  const money = (x) => (x === null || x === undefined) ? "&ndash;" : "$" + Number(x).toLocaleString("en-US", { maximumFractionDigits: 2 });
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  function render(d) {
+    const out = document.getElementById("out");
+    if (!d || !d.balance) { out.innerHTML = '<div class="empty">No result to show.</div>'; return; }
+    const b = d.balance, h = d.haul;
+    const headline = b.status === "export" ? [b.export_bank_cy, "bank CY to export"] : b.status === "import" ? [b.import_bank_cy, "bank CY to import"] : [0, "site balances"];
+    let html = `<div class="big"><span class="n">${fmt(headline[0])}</span><span class="l">${headline[1]}</span><span class="pill ${b.status}">${b.status}</span></div>`;
+    html += `<dl class="grid">
+      <div class="kv"><dt>Cut (bank CY)</dt><dd>${fmt(b.cut_bank_cy)}</dd></div>
+      <div class="kv"><dt>Fill (compacted CY)</dt><dd>${fmt(b.fill_compacted_cy)}</dd></div>
+      <div class="kv"><dt>Bank CY needed for fill</dt><dd>${fmt(b.bank_cy_needed_for_fill)}</dd></div>
+      ${h ? `<div class="kv"><dt>Truck-hours</dt><dd>${fmt(h.truck_hours)}</dd></div>` : ""}
+      ${h && h.haul_cost !== null ? `<div class="kv"><dt>Haul cost</dt><dd>${money(h.haul_cost)}</dd></div>` : ""}
+      ${h && h.trucks_needed_for_target_days !== null ? `<div class="kv"><dt>Trucks needed</dt><dd>${fmt(h.trucks_needed_for_target_days)}</dd></div>` : ""}
+    </dl>`;
+    if (d.legs && d.legs.length) {
+      html += `<table><thead><tr><th>Haul</th><th>Bank CY</th><th>Loose CY</th><th>Tons</th><th>Loads</th></tr></thead><tbody>`;
+      for (const l of d.legs) html += `<tr><td>${esc(l.label)}</td><td>${fmt(l.bank_cy)}</td><td>${fmt(l.loose_cy)}</td><td>${fmt(l.tons)}</td><td>${fmt(l.loads)} <span class="gov">by ${l.governed_by}</span></td></tr>`;
+      html += `</tbody></table>`;
+    }
+    if (h) html += `<div class="gov">Cycle ${fmt(h.cycle_minutes)} min &middot; ${fmt(h.loads_per_truck_per_day)} loads per truck per day${h.cost_per_bank_cy_hauled !== null ? " &middot; " + "$" + Number(h.cost_per_bank_cy_hauled).toFixed(2) + " per bank CY hauled" : ""}</div>`;
+    const a = d.assumptions || {};
+    html += `<div class="gov" style="margin-top:6px">Assumed: shrink ${fmt(a.shrink_pct)}%, swell ${fmt(a.swell_pct)}%, ${fmt(a.bank_unit_weight_lb_per_cy)} lb/bank CY, ${esc(a.truck || "")} (${fmt(a.truck_loose_cy)} CY / ${fmt(a.truck_payload_tons)} t)</div>`;
+    if (d.warnings && d.warnings.length) html += `<ul class="w">${d.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul>`;
+    out.innerHTML = html;
+    reportSize();
+  }
+
+  function reportSize() {
+    const h = Math.ceil(document.documentElement.getBoundingClientRect().height);
+    notify("ui/notifications/size-changed", { width: document.documentElement.scrollWidth, height: h });
+  }
+  function applyTheme(ctx) { if (ctx && (ctx.theme === "dark" || ctx.theme === "light")) document.documentElement.dataset.theme = ctx.theme; }
+
+  window.addEventListener("message", (ev) => {
+    const m = ev.data; if (!m || m.jsonrpc !== "2.0") return;
+    if (m.id !== undefined && pending.has(m.id) && (m.result !== undefined || m.error !== undefined)) {
+      const p = pending.get(m.id); pending.delete(m.id); m.error ? p.reject(m.error) : p.resolve(m.result); return;
+    }
+    if (m.method === "ui/notifications/tool-result") render(m.params && m.params.structuredContent);
+    if (m.method === "ui/notifications/host-context-changed") applyTheme(m.params);
+  });
+
+  document.getElementById("method").addEventListener("click", (e) => { e.preventDefault(); request("ui/open-link", { url: METHOD_URL }).catch(() => {}); });
+
+  request("ui/initialize", { appInfo: { name: "rocketbids-earthwork", version: "1.0.0" }, appCapabilities: {}, protocolVersion: "2026-01-26" })
+    .then((res) => { applyTheme(res && res.hostContext); notify("ui/notifications/initialized", {}); reportSize(); })
+    .catch(() => {});
+  // Fallback for hosts that expose window.openai output directly
+  try { if (window.openai && window.openai.toolOutput) render(window.openai.toolOutput); } catch (e) {}
+})();
+</script>
+</body>
+</html>

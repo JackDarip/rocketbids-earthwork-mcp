@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.rocketbidsai/earthwork",
+  "title": "RocketBids AI Earthwork Balance + Haul",
+  "description": "Earthwork balance and haul: import or export, shrink/swell, truckloads, truck-hours and haul cost.",
+  "version": "1.0.0",
+  "websiteUrl": "https://rocketbidsai.com/tools/earthwork-balance-haul/",
+  "repository": {
+    "url": "https://github.com/JackDarip/rocketbids-earthwork-mcp",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.rocketbidsai.com/mcp"
+    }
+  ]
+}
