@@ -82,6 +82,12 @@ truck-hours             = loads x cycle / 60
 
 Example: 12,000 bank CY of cut against 8,500 compacted CY of fill at 15% shrink. The fill needs 8,500 / 0.85 = 10,000 bank CY, so the site exports 2,000 bank CY. At 25% swell that is 2,500 loose CY, or 209 tandem loads by volume. At 3,000 lb per bank yard it is also 3,000 tons, or 215 loads at 14 tons each, so weight governs: 215 loads.
 
+## Glama
+
+[![RocketBids AI Earthwork MCP server](https://glama.ai/mcp/servers/JackDarip/rocketbids-earthwork-mcp/badges/card.svg)](https://glama.ai/mcp/servers/JackDarip/rocketbids-earthwork-mcp)
+
+The server is listed on [Glama](https://glama.ai/mcp/servers/JackDarip/rocketbids-earthwork-mcp). There you can browse its tool, check its quality score, and test it online with the [MCP Inspector](https://glama.ai/mcp/inspector) before you install anything.
+
 ## Run it yourself
 
 Node 22.6 or later.
