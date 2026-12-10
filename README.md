@@ -1,6 +1,6 @@
 # RocketBids AI Earthwork Balance + Haul (MCP server)
 
-[![M8ven Score](https://m8ven.ai/badge/mcp/jackdarip-rocketbids-earthwork-mcp-vswqu9?v=da2bcc34dc52f85a6c67f314445cce9e)](https://m8ven.ai/mcp/jackdarip-rocketbids-earthwork-mcp-vswqu9?s=readme)
+[![M8ven Score](https://m8ven.ai/badge/mcp/jackdarip-rocketbids-earthwork-mcp-vswqu9?v=da2bcc34dc52f85a6c67f314445cce9e)](https://m8ven.ai/mcp/jackdarip-rocketbids-earthwork-mcp-vswqu9?s=readme) [![mcptry](https://mcptry.com/badge/io.github.JackDarip/rocketbids-earthwork)](https://mcptry.com/servers/io.github.JackDarip/rocketbids-earthwork)
 
 An MCP server that answers the questions every sitework estimator runs on a napkin: does this site import or export dirt, how many truckloads is that, and what will the haul cost?
 
