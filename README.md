@@ -19,6 +19,8 @@ Every result lists the assumptions it used so you can check them against the geo
 
 Prefer a web page? The same math runs in the browser at the [free balance and haul calculator](https://rocketbidsai.com/tools/balance-and-haul-calculator/).
 
+The server also has 11 more field calculators, from cut and fill grids to OSHA trench slopes and asphalt tonnage. See [More calculators](#more-calculators).
+
 ## Use it
 
 Hosted endpoint (no account, no API key, read-only):
@@ -84,6 +86,26 @@ truck-hours             = loads x cycle / 60
 
 Example: 12,000 bank CY of cut against 8,500 compacted CY of fill at 15% shrink. The fill needs 8,500 / 0.85 = 10,000 bank CY, so the site exports 2,000 bank CY. At 25% swell that is 2,500 loose CY, or 209 tandem loads by volume. At 3,000 lb per bank yard it is also 3,000 tons, or 215 loads at 14 tons each, so weight governs: 215 loads.
 
+## More calculators
+
+Version 1.1 adds 11 field calculators. Each is its own tool, and each gives the same numbers as the matching free calculator on rocketbidsai.com (the parity test runs every page's own script against the tool).
+
+| Tool | What it answers | Web version |
+|---|---|---|
+| `cut_fill_grid` | Cut and fill from a grid of existing and proposed elevations | [Cut and fill calculator](https://rocketbidsai.com/tools/cut-and-fill-calculator/) |
+| `excavation_volume` | Bank and loose yards for a trench or pit, with side slopes | [Excavation calculator](https://rocketbidsai.com/tools/excavation-calculator/) |
+| `trench_slope_osha` | OSHA Subpart P maximum slope by soil type, top width and volume | [Trench slope calculator](https://rocketbidsai.com/tools/trench-slope-calculator/) |
+| `trench_backfill` | Excavation, embedment, compacted backfill, surplus spoil or import | [Trench backfill calculator](https://rocketbidsai.com/tools/trench-backfill-calculator/) |
+| `pipe_bedding` | Bedding and embedment rock around a pipe, in CY and tons | [Pipe bedding calculator](https://rocketbidsai.com/tools/pipe-bedding-calculator/) |
+| `dirt_volume` | Cubic yards and tons of dirt, fill or topsoil for an area | [Dirt calculator](https://rocketbidsai.com/tools/dirt-calculator/) |
+| `gravel_tonnage` | Tons of aggregate base, gravel, rock or sand | [Gravel tonnage calculator](https://rocketbidsai.com/tools/gravel-tonnage-calculator/) |
+| `asphalt_tonnage` | Tons of hot mix asphalt, spread rate and loads | [Asphalt tonnage calculator](https://rocketbidsai.com/tools/asphalt-tonnage-calculator/) |
+| `dump_truck_loads` | Loads by volume and by legal payload, and which governs | [Dump truck load calculator](https://rocketbidsai.com/tools/dump-truck-load-calculator/) |
+| `dirt_hauling_cost` | Haul cycle, truck-hours, cost per load and per bank yard | [Dirt hauling cost calculator](https://rocketbidsai.com/tools/dirt-hauling-cost-calculator/) |
+| `excavator_production` | Excavator bank yards per hour and days to dig | [Excavator production calculator](https://rocketbidsai.com/tools/excavator-production-calculator/) |
+
+Every tool takes plain numbers, lists the assumptions it used, and returns a link to the matching web calculator. The input schema for each tool describes every field and default.
+
 ## Glama
 
 [![RocketBids AI Earthwork MCP server](https://glama.ai/mcp/servers/JackDarip/rocketbids-earthwork-mcp/badges/card.svg)](https://glama.ai/mcp/servers/JackDarip/rocketbids-earthwork-mcp)
@@ -96,11 +118,12 @@ Node 22.6 or later.
 
 ```
 npm install
-npm test     # engine unit tests
+npm test     # unit tests, site parity tests and a tool-description check
 npm start    # serves http://localhost:8787/mcp
+node scripts/build-function.mjs   # single-file build for the hosted server (dist/function.tsx)
 ```
 
-`src/engine.ts` is pure functions with no I/O, so you can import it into anything. `src/widget.html` is the result card shown in ChatGPT and other MCP Apps hosts.
+`src/engine.ts` and `src/calculators.ts` are pure functions with no I/O, so you can import them into anything. `src/tools.ts` holds each calculator's tool name, description and input schema. `src/widget.html` is the result card shown in ChatGPT and other MCP Apps hosts.
 
 ## About
 

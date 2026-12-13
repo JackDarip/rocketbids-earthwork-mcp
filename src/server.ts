@@ -4,8 +4,10 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { z } from "zod";
 import { balanceAndHaul, InputError, type BalanceHaulResult } from "./engine.ts";
+import { toolLinks, linkFooter } from "./attribution.ts";
+import { CALC_TOOLS, EARTHWORK_DESCRIPTION, roundDeep } from "./tools.ts";
 
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const WIDGET_URI = "ui://rocketbids/earthwork-balance-haul-v1.html";
 const MCP_APP_MIME = "text/html;profile=mcp-app";
 const widgetHtml = readFileSync(new URL("./widget.html", import.meta.url), "utf8");
@@ -29,8 +31,28 @@ function summarize(r: BalanceHaulResult): string {
   return lines.join("\n");
 }
 
-function buildServer(): McpServer {
-  const server = new McpServer({ name: "rocketbids-earthwork", version: VERSION });
+// One JSON line per tool call, for per-tool usage counts in Railway logs. No IPs or inputs are logged.
+function logCall(tool: string, client: string, ok: boolean, started: number) {
+  console.log(JSON.stringify({ evt: "tool_call", tool, ok, ms: Date.now() - started, client, v: VERSION }));
+}
+
+// Client family from the User-Agent, for usage counts only.
+function clientFamily(ua: string | undefined): string {
+  const u = (ua || "").toLowerCase();
+  if (u.includes("claude") || u.includes("anthropic")) return "claude";
+  if (u.includes("openai") || u.includes("chatgpt")) return "openai";
+  return "other";
+}
+
+const INSTRUCTIONS =
+  "Heavy civil and sitework estimating calculators from RocketBids AI. Pick the one tool that matches the question: " +
+  "earthwork_balance_haul when the user has total cut and fill quantities; cut_fill_grid when they have grid elevations; " +
+  "excavation_volume, trench_backfill, trench_slope_osha and pipe_bedding for trenches and pits; dirt_volume, gravel_tonnage and " +
+  "asphalt_tonnage for material quantities from dimensions; dump_truck_loads, dirt_hauling_cost and excavator_production for trucks, " +
+  "haul cost and digging rate. Every result includes a link to the matching web calculator.";
+
+function buildServer(client = "other"): McpServer {
+  const server = new McpServer({ name: "rocketbids-earthwork", version: VERSION }, { instructions: INSTRUCTIONS });
 
   server.registerResource(
     "earthwork-balance-haul-widget",
@@ -50,14 +72,7 @@ function buildServer(): McpServer {
     "earthwork_balance_haul",
     {
       title: "Earthwork balance and haul",
-      description:
-        "Calculates a construction site's earthwork balance and trucking from quantities the user provides. " +
-        "Takes cut (bank cubic yards), fill (compacted cubic yards), optional strip, shrink and swell percentages, " +
-        "truck type and haul time or distance. Returns bank yards needed for fill, import or export volume, " +
-        "loose yards and tons hauled, truckloads (by volume and by weight, whichever governs), truck-hours, " +
-        "and haul cost if an hourly truck rate is given. Use it when someone asks whether a site imports or " +
-        "exports dirt, how many truckloads a dig or grading job needs, or what the haul will cost. " +
-        "It does not read plans or surfaces; quantities must come from the user.",
+      description: EARTHWORK_DESCRIPTION,
       inputSchema: {
         cut_bank_cy: z.number().min(0).describe("Total cut, in bank (in-place) cubic yards."),
         fill_compacted_cy: z.number().min(0).describe("Total fill, in compacted cubic yards."),
@@ -83,18 +98,50 @@ function buildServer(): McpServer {
       _meta: { ui: { resourceUri: WIDGET_URI }, "openai/outputTemplate": WIDGET_URI, "openai/toolInvocation/invoking": "Running the earthwork numbers", "openai/toolInvocation/invoked": "Earthwork balance ready" },
     },
     async (args) => {
+      const started = Date.now();
       try {
         const result = balanceAndHaul(args);
-        return { content: [{ type: "text", text: summarize(result) }], structuredContent: result as unknown as Record<string, unknown> };
+        logCall("earthwork_balance_haul", client, true, started);
+        return {
+          content: [{ type: "text", text: summarize(result) + "\n" + linkFooter("earthwork_balance_haul") }],
+          structuredContent: { ...(result as unknown as Record<string, unknown>), links: toolLinks("earthwork_balance_haul") },
+        };
       } catch (e) {
+        logCall("earthwork_balance_haul", client, false, started);
         const msg = e instanceof InputError ? e.message : "The calculation failed unexpectedly. Check that all numbers are valid and try again.";
         if (!(e instanceof InputError)) console.error(e);
         return { isError: true, content: [{ type: "text", text: msg }] };
       }
     },
   );
+
+  for (const t of CALC_TOOLS) {
+    server.registerTool(
+      t.name,
+      { title: t.title, description: t.description, inputSchema: t.inputSchema, annotations: { title: t.title, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } },
+      async (args: Record<string, unknown>) => {
+        const started = Date.now();
+        try {
+          const raw = t.run(args);
+          const text = t.summarize(raw) + "\n" + linkFooter(t.name);
+          logCall(t.name, client, true, started);
+          return {
+            content: [{ type: "text" as const, text }],
+            structuredContent: { ...(roundDeep(raw) as Record<string, unknown>), links: toolLinks(t.name) },
+          };
+        } catch (e) {
+          logCall(t.name, client, false, started);
+          const msg = e instanceof InputError ? e.message : "The calculation failed unexpectedly. Check that all numbers are valid and try again.";
+          if (!(e instanceof InputError)) console.error(e);
+          return { isError: true, content: [{ type: "text" as const, text: msg }] };
+        }
+      },
+    );
+  }
   return server;
 }
+
+export const TOOL_NAMES = ["earthwork_balance_haul", ...CALC_TOOLS.map((t) => t.name)];
 
 const app = express();
 app.disable("x-powered-by");
@@ -108,7 +155,7 @@ app.use((req, res, next) => {
   next();
 });
 
-app.get("/", (_req, res) => { res.json({ name: "RocketBids AI earthwork MCP server", version: VERSION, mcp: "/mcp", ok: true }); });
+app.get("/", (_req, res) => { res.json({ name: "RocketBids AI earthwork MCP server", version: VERSION, mcp: "/mcp", tools: TOOL_NAMES, ok: true }); });
 
 // OpenAI domain verification. Set OPENAI_APPS_CHALLENGE in Railway to the token from the submission portal.
 app.get("/.well-known/openai-apps-challenge", (_req, res) => {
@@ -118,7 +165,7 @@ app.get("/.well-known/openai-apps-challenge", (_req, res) => {
 });
 
 app.post("/mcp", async (req, res) => {
-  const server = buildServer();
+  const server = buildServer(clientFamily(req.get("user-agent")));
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   res.on("close", () => { transport.close(); server.close(); });
   try {
