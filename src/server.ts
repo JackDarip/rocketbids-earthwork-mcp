@@ -4,8 +4,9 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { z } from "zod";
 import { balanceAndHaul, InputError, type BalanceHaulResult } from "./engine.ts";
+import { registerSitework } from "./sitework-tools.js";
 
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const WIDGET_URI = "ui://rocketbids/earthwork-balance-haul-v1.html";
 const MCP_APP_MIME = "text/html;profile=mcp-app";
 const widgetHtml = readFileSync(new URL("./widget.html", import.meta.url), "utf8");
@@ -93,6 +94,7 @@ function buildServer(): McpServer {
       }
     },
   );
+  registerSitework(server);
   return server;
 }
 
