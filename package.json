@@ -1,7 +1,7 @@
 {
   "name": "rocketbids-earthwork-mcp",
-  "version": "1.0.0",
-  "description": "Earthwork balance and haul calculator as an MCP server: import/export, shrink and swell, truckloads by volume or weight, truck-hours and haul cost.",
+  "version": "1.1.0",
+  "description": "Twelve sitework calculators for excavation, grading, underground utilities, haul, production and paving.",
   "type": "module",
   "license": "MIT",
   "author": "Jack Askin (RocketBids AI)",
@@ -19,7 +19,7 @@
     "dump-truck"
   ],
   "scripts": {
-    "test": "node --experimental-strip-types --test test/engine.test.ts",
+    "test": "node --experimental-strip-types --test test/engine.test.ts test/sitework.test.js test/server.test.js",
     "start": "node --experimental-strip-types src/server.ts"
   },
   "dependencies": {

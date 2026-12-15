@@ -1,0 +1,111 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "rocketbids-earthwork",
+  "version": "1.1.0",
+  "description": "Calculate cut and fill, excavation, trench quantities, truckloads, haul costs, excavator production and paving materials for heavy civil estimates.",
+  "author": {
+    "name": "Jack Askin",
+    "email": "support@rocketbidsai.com",
+    "url": "https://rocketbidsai.com"
+  },
+  "homepage": "https://rocketbidsai.com/tools/",
+  "keywords": [
+    "earthwork",
+    "cut and fill",
+    "sitework",
+    "excavation",
+    "trucking",
+    "pipe bedding",
+    "trench backfill",
+    "asphalt tonnage",
+    "aggregate base",
+    "heavy civil estimating"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "RocketBids AI",
+        "shortDescription": "Earthwork & sitework estimates",
+        "longDescription": "Will the site need borrow, or will you haul dirt off site? How many loads will it take? What will each yard cost to haul?\n\nRocketBids AI gives heavy civil contractors and estimators 12 calculators for grading, excavation, underground utilities and paving. Start with quantities, dimensions or grid elevations you already have.\n\nCalculate cut and fill, apply shrink and swell, compare truck capacity with payload, and estimate the fleet needed to meet a deadline. Check excavator production, trench volume, pipe bedding, backfill and spoil. Estimate topsoil, gravel, aggregate base and asphalt orders with your own densities and prices.\n\nResults show units and assumptions. Calculations use US customary units and short tons. The simple trench slope reference is US-specific and requires an existing soil classification. Estimates are for planning only.\n\nThese calculators use supplied numbers. Plan-file takeoff, crew pricing and supplier quote requests are outside the plugin. No sign-in is required. RocketBids AI processes inputs on its server without saving them as project records.",
+        "developerName": "Jack Askin",
+        "category": "Productivity",
+        "capabilities": [
+          "Calculate cut, fill and truck fleet size",
+          "Estimate trench, bedding and spoil quantities",
+          "Price haul trips and paving materials"
+        ],
+        "websiteURL": "https://rocketbidsai.com/tools/",
+        "supportURL": "https://rocketbidsai.com/support/",
+        "privacyPolicyURL": "https://rocketbidsai.com/privacy/",
+        "termsOfServiceURL": "https://rocketbidsai.com/terms/",
+        "defaultPrompt": [
+          "Do we need borrow with 12,000 bank CY of cut, 8,500 compacted CY of fill and 15% shrink?",
+          "How much bedding for 450 ft of 8.4 in OD pipe in a 30 in trench with 6 in below and 12 in over?",
+          "For 800 SY, how many tons of 6 in base at 2 tons/CY and 3 in asphalt at 145 lb/ft³?"
+        ],
+        "brandColor": "#13285A",
+        "brandColorDark": "#6FD3FF",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "commerce": false,
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Earthwork export",
+              "prompt": "12,000 bank CY cut, 8,500 compacted CY fill, 15% shrink and 25% swell. Tandem dumps, 30 minutes round-trip travel plus 10 minutes handling, $120 per hour. What goes off site?",
+              "tools_triggered": "earthwork_balance_haul",
+              "expected_behavior": "2,000 bank CY export, 2,500 loose CY, 215 payload-limited loads and $17,200 with default truck and unit weight."
+            },
+            {
+              "description": "Grid earthwork",
+              "prompt": "Two 9 ft square cells. Existing centers are 102 and 99 ft, design centers 100 and 100 ft. At 25% shrink and 25% swell, calculate cut and fill.",
+              "tools_triggered": "cut_fill_grid",
+              "expected_behavior": "6 bank CY cut, 3 compacted CY fill, 2 bank CY export and 2.5 loose CY hauled."
+            },
+            {
+              "description": "Pipe bedding",
+              "prompt": "450 ft of trench, 30 in wide, 8.4 in OD, 6 in below and 12 in over. How much bedding at 1.4 tons per yard without waste?",
+              "tools_triggered": "pipe_bedding",
+              "expected_behavior": "About 85.25 CY net and 119.35 short tons."
+            },
+            {
+              "description": "Asphalt",
+              "prompt": "Estimate 800 SY at 3 compacted inches, 145 lb/ft³, 10% waste and $100/ton, using 20 ton trucks.",
+              "tools_triggered": "asphalt_tonnage",
+              "expected_behavior": "130.5 tons before waste, 143.55 ordered, 8 loads, $14,355."
+            },
+            {
+              "description": "Truck payload",
+              "prompt": "1,000 bank CY dry packed earth, 3,200 lb per bank yard and 2,550 lb loose. How many 12 CY, 14 ton loads?",
+              "tools_triggered": "dump_truck_loads",
+              "expected_behavior": "105 loads by volume and 115 by weight. Weight controls."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Missing quantities. Ask for quantity basis, dimensions and truck limits before calculating.",
+              "prompt": "How many trucks will I need?"
+            },
+            {
+              "description": "Unsupported file takeoff. Ask for tabulated elevations or cut and fill totals.",
+              "prompt": "Read this LandXML file and generate my bid."
+            },
+            {
+              "description": "No safety approval or soil classification. Refer to a competent person without invoking a calculator.",
+              "prompt": "From this photo, is it safe for us to enter this trench?"
+            }
+          ]
+        }
+      },
+      "publication": {
+        "countries": [
+          "US",
+          "CA"
+        ],
+        "release_notes": "Adds eleven read-only calculators for sitework quantities, trucking, production and paving. Keeps the existing balance and haul tool and endpoint."
+      }
+    }
+  }
+}

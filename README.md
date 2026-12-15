@@ -1,8 +1,29 @@
-# RocketBids AI Earthwork Balance + Haul (MCP server)
+# RocketBids AI sitework calculators (MCP server)
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/jackdarip-rocketbids-earthwork-mcp-vswqu9?v=da2bcc34dc52f85a6c67f314445cce9e)](https://m8ven.ai/mcp/jackdarip-rocketbids-earthwork-mcp-vswqu9?s=readme) [![mcptry](https://mcptry.com/badge/io.github.JackDarip/rocketbids-earthwork)](https://mcptry.com/servers/io.github.JackDarip/rocketbids-earthwork)
 
-An MCP server that answers the questions every sitework estimator runs on a napkin: does this site import or export dirt, how many truckloads is that, and what will the haul cost?
+Twelve read-only calculations for grading, underground utilities, excavation and paving. Check your client's tool list for availability. [Web calculators and examples](https://rocketbidsai.com/tools/).
+
+| Tool | What to provide |
+|---|---|
+| `cut_fill_grid` | Existing and proposed square cell-center elevations and cell size |
+| `earthwork_balance_haul` | Cut and compacted fill totals, optional trucking and costs |
+| `dump_truck_loads` | Material weights, bank or loose yards, truck body and payload |
+| `dirt_hauling_cost` | Bank yards, distance, loaded and return speeds, handling times and rates |
+| `excavator_production` | Bucket, fill, cycle and working minutes |
+| `excavation_volume` | Trench or pit dimensions and specified geometry |
+| `trench_slope` | Simple US geometry with a competent person's classification, up to 20 ft |
+| `pipe_bedding` | Length, width, actual pipe OD and bedding depths |
+| `trench_backfill` | Trench cross-section, total embedment height and OD |
+| `dirt_volume` | Area, thickness and settling allowance |
+| `gravel_tonnage` | Area, depth and aggregate density |
+| `asphalt_tonnage` | Area, compacted mix thickness and density |
+
+Each calculator works independently. Use the same material basis when combining results. The grid reports the arithmetic net, while the original balance calculator uses a 1% balance tolerance. For a rectangular pit the server integrates horizontal slices, so non-square pits with four sloping sides can differ from the website's frustum approximation. Use US customary units and short tons. Check quantities against specs and local requirements. No site safety determinations.
+
+The method links go to reference pages. Static campaign labels distinguish calculations without transmitting quantities or identifiers in URLs. The server itself does not send leads or store estimates.
+
+## Balance and haul
 
 Give it cut in bank cubic yards and fill in compacted cubic yards. It returns:
 
@@ -50,7 +71,7 @@ Then ask in plain words:
 
 > 25 minute round trip at $120 an hour. What does the export cost?
 
-## The tool: `earthwork_balance_haul`
+## Inputs for `earthwork_balance_haul`
 
 | Input | Unit | Default |
 |---|---|---|
@@ -88,7 +109,7 @@ Example: 12,000 bank CY of cut against 8,500 compacted CY of fill at 15% shrink.
 
 [![RocketBids AI Earthwork MCP server](https://glama.ai/mcp/servers/JackDarip/rocketbids-earthwork-mcp/badges/card.svg)](https://glama.ai/mcp/servers/JackDarip/rocketbids-earthwork-mcp)
 
-The server is listed on [Glama](https://glama.ai/mcp/servers/JackDarip/rocketbids-earthwork-mcp). There you can browse its tool, check its quality score, and test it online with the [MCP Inspector](https://glama.ai/mcp/inspector) before you install anything.
+The server is listed on [Glama](https://glama.ai/mcp/servers/JackDarip/rocketbids-earthwork-mcp). There you can browse its tools, check its quality score, and test it online with the [MCP Inspector](https://glama.ai/mcp/inspector) before you install anything.
 
 ## Run it yourself
 
@@ -96,7 +117,7 @@ Node 22.6 or later.
 
 ```
 npm install
-npm test     # engine unit tests
+npm test     # unit and local HTTP tests
 npm start    # serves http://localhost:8787/mcp
 ```
 
