@@ -24,7 +24,9 @@ const cases = {
 test("HTTP discovery and calls for every tool", {timeout:30000}, async t => {
   const port = 18787;
   const base = "http://127.0.0.1:" + port;
-  const child = spawn(process.execPath,["--experimental-strip-types",process.env.TEST_BUNDLE === "1" ? "dist/function.ts" : "src/server.ts"],{
+  const bun = process.env.TEST_BUNDLE === "bun";
+  const child = spawn(bun ? "bun" : process.execPath, bun ? ["dist/function.tsx"] :
+    ["--experimental-strip-types",process.env.TEST_BUNDLE === "1" ? "dist/function.ts" : "src/server.ts"],{
     env:{...process.env,PORT:String(port),OPENAI_APPS_CHALLENGE:"fixture"},stdio:["ignore","pipe","inherit"]
   });
   const client = new Client({name:"calculator-tests",version:"1.0.0"});

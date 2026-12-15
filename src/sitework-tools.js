@@ -12,7 +12,7 @@ const payload_tons = positive(10000).describe("User supplied payload limit in US
 const length_ft = positive().describe("Horizontal length in feet.");
 const trench = { length_ft, bottom_width_ft: positive().describe("Bottom width in feet."), depth_ft: positive().describe("Vertical depth in feet.") };
 const slope_h_per_v = zeroUp(100).describe("Specified horizontal run per unit vertical rise. Zero for vertical geometry. Never infer a safe slope.");
-const layer = {
+const layerFields = {
   length_ft: length_ft.optional(), width_ft: positive().optional().describe("Width in feet when giving length."),
   area_sy: positive(1e10).optional().describe("Square yards instead of length and width."),
   depth_in: positive().describe("Layer thickness in inches."), extra_pct
@@ -45,19 +45,19 @@ export const catalog = {
   asphalt_tonnage: {
     title: "Asphalt tonnage", page: "asphalt-tonnage",
     description: "Estimate hot mix short tons, waste, optional truckloads and material cost from compacted depth and area in square yards or length and width in feet.",
-    fields: { ...layer, density_lb_ft3: positive(500).default(145).describe("Compacted mix density in lb per cubic foot. Example 145."), ...supplier },
+    fields: { ...layerFields, density_lb_ft3: positive(500).default(145).describe("Compacted mix density in lb per cubic foot. Example 145."), ...supplier },
     note: verify
   },
   gravel_tonnage: {
     title: "Gravel and aggregate base", page: "gravel-tonnage",
     description: "Estimate gravel, sand or aggregate base yards, short tons, optional loads and cost from area and layer depth.",
-    fields: { ...layer, tons_per_cy: positive(100).default(2).describe("Short tons per CY on the specified volume basis. Default 2 for compacted base. Supply the actual density for other materials."), ...supplier },
+    fields: { ...layerFields, tons_per_cy: positive(100).default(2).describe("Short tons per CY on the specified volume basis. Default 2 for compacted base. Supply the actual density for other materials."), ...supplier },
     note: verify
   },
   dirt_volume: {
     title: "Dirt and topsoil volume", page: "dirt",
     description: "Estimate fill dirt or topsoil order volume, short tons and optional volume loads from area, depth and a settling allowance.",
-    fields: { ...layer, tons_per_cy: positive(100).default(1.2).describe("Short tons per order CY. Example 1.2 for fill dirt."), truck_loose_cy: truck_loose_cy.optional() },
+    fields: { ...layerFields, tons_per_cy: positive(100).default(1.2).describe("Short tons per order CY. Example 1.2 for fill dirt."), truck_loose_cy: truck_loose_cy.optional() },
     note: verify
   },
   pipe_bedding: {
