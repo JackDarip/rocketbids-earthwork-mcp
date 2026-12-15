@@ -2,7 +2,7 @@ name: Test sitework calculators
 on:
   push:
     branches: [feature/sitework-calculators, main]
-    paths: ['chatgpt/**', 'src/**', 'test/**', 'package.json', '.github/workflows/test-sitework.yml']
+    paths: ['scripts/**', 'chatgpt/**', 'src/**', 'test/**', 'package.json', '.github/workflows/test-sitework.yml']
   pull_request:
     branches: [main]
 permissions:
@@ -21,3 +21,10 @@ jobs:
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: npm test
       - run: python3 chatgpt/test_build.py
+      - run: node scripts/build-function.mjs
+      - run: TEST_BUNDLE=1 node --experimental-strip-types --test test/server.test.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rocketbids-railway-function
+          path: dist/function.tsx
+          if-no-files-found: error

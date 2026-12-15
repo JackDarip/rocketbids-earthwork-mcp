@@ -4,7 +4,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { z } from "zod";
 import { balanceAndHaul, InputError, type BalanceHaulResult } from "./engine.ts";
-import { registerSitework } from "./sitework-tools.js";
+import { catalog, registerSitework } from "./sitework-tools.js";
 
 const VERSION = "1.1.0";
 const WIDGET_URI = "ui://rocketbids/earthwork-balance-haul-v1.html";
@@ -110,7 +110,7 @@ app.use((req, res, next) => {
   next();
 });
 
-app.get("/", (_req, res) => { res.json({ name: "RocketBids AI earthwork MCP server", version: VERSION, mcp: "/mcp", ok: true }); });
+app.get("/", (_req, res) => { res.json({ name: "RocketBids AI earthwork MCP server", version: VERSION, mcp: "/mcp", tools: ["earthwork_balance_haul", ...Object.keys(catalog)], ok: true }); });
 
 // OpenAI domain verification. Set OPENAI_APPS_CHALLENGE in Railway to the token from the submission portal.
 app.get("/.well-known/openai-apps-challenge", (_req, res) => {

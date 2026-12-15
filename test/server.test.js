@@ -24,13 +24,16 @@ const cases = {
 test("HTTP discovery and calls for every tool", {timeout:30000}, async t => {
   const port = 18787;
   const base = "http://127.0.0.1:" + port;
-  const child = spawn(process.execPath,["--experimental-strip-types","src/server.ts"],{
+  const child = spawn(process.execPath,["--experimental-strip-types",process.env.TEST_BUNDLE === "1" ? "dist/function.ts" : "src/server.ts"],{
     env:{...process.env,PORT:String(port),OPENAI_APPS_CHALLENGE:"fixture"},stdio:["ignore","pipe","inherit"]
   });
   const client = new Client({name:"calculator-tests",version:"1.0.0"});
   t.after(async()=>{ child.kill(); await client.close(); });
   await Promise.race([once(child.stdout,"data"),once(child,"exit").then(()=>{throw Error("Server failed to start");}),wait(7000,null,{ref:false})]);
   assert.equal(await (await fetch(base+"/.well-known/openai-apps-challenge")).text(),"fixture");
+  const health = await (await fetch(base+"/")).json();
+  assert.equal(health.version, "1.1.0");
+  assert.deepEqual(health.tools.sort(),Object.keys(cases).sort());
   await client.connect(new StreamableHTTPClientTransport(new URL(base+"/mcp")));
   const {tools} = await client.listTools();
   assert.deepEqual(tools.map(x=>x.name).sort(),Object.keys(cases).sort());
@@ -46,6 +49,12 @@ test("HTTP discovery and calls for every tool", {timeout:30000}, async t => {
         const data = result.structuredContent;
         assert.match(data.method,/^https:\/\/rocketbidsai\.com\/tools\/[a-z-]+-calculator\//);
         assert.equal(new URL(data.method).searchParams.get("utm_content"),tool.name);
+        const ref = new URL(data.method);
+        assert.deepEqual([...ref.searchParams.keys()].sort(),["utm_campaign","utm_content","utm_medium","utm_source"]);
+        assert.equal(ref.hash,"");
+        assert.equal(ref.searchParams.get("utm_source"),"rocketbids_mcp");
+        assert.equal(data.assumptions.existing_ft,undefined);
+        assert.equal(data.assumptions.proposed_ft,undefined);
         assert.ok(Object.keys(data.results).length>1);
         if(tool.name==="asphalt_tonnage") assert.equal(data.results.order_tons,130.5);
       }

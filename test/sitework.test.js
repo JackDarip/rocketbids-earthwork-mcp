@@ -92,3 +92,43 @@ test("Haul cost includes both speeds, rounding, payload minimum and fees",()=>{
   const heavy = run("dirt_hauling_cost",{...p,minimum_loads:340,dump_fee_per_load:25});
   near(heavy.total_cost,340*(r.cost_per_load+25));
 });
+
+test("A rectangular pit integrates changing width and length", () => {
+  near(run("excavation_volume",{shape:"pit",length_ft:20,bottom_width_ft:10,depth_ft:3,slope_h_per_v:1}).bank_cy,906/27);
+});
+test("Grid import, exact balance and input limits", () => {
+  const grid = {cell_size_ft:9,existing_ft:[102,99],proposed_ft:[100,100]};
+  assert.equal(run("cut_fill_grid",{...grid,shrink_pct:50}).direction,"balanced");
+  near(run("cut_fill_grid",{...grid,shrink_pct:60}).import_bank_cy,1.5);
+  assert.throws(()=>run("cut_fill_grid",{...grid,existing_ft:[NaN,10]}));
+  assert.throws(()=>run("cut_fill_grid",{...grid,existing_ft:Array(2501).fill(10)}));
+});
+test("Layered paving keeps separate densities, waste and prices", () => {
+  const base = run("gravel_tonnage",{area_sy:800,depth_in:6,tons_per_cy:2,price_per_ton:30});
+  const mix = run("asphalt_tonnage",{area_sy:800,depth_in:3,density_lb_ft3:145,price_per_ton:100});
+  near(base.order_tons,800/3);
+  near(mix.order_tons,130.5);
+  near(base.material_cost + mix.material_cost,21050);
+  assert.throws(()=>run("asphalt_tonnage",{depth_in:3}));
+  assert.throws(()=>run("asphalt_tonnage",{area_sy:800,depth_in:3,price_per_ton:-1}));
+});
+test("Sloped trench reconciles excavation, embedment, bedding and spoil", () => {
+  const trench={length_ft:300,bottom_width_ft:3,depth_ft:8,slope_h_per_v:1};
+  const cut=run("excavation_volume",{...trench,shape:"trench"});
+  const fill=run("trench_backfill",{...trench,pipe_od_in:12,embedment_in:24});
+  const rock=run("pipe_bedding",{length_ft:300,width_in:60,pipe_od_in:12,below_in:6,cover_in:6});
+  near(rock.net_bedding_cy,fill.embedment_rock_cy);
+  near(rock.zone_cy+fill.backfill_compacted_cy,cut.bank_cy);
+  near(fill.reused_bank_cy + fill.spoil_bank_cy,cut.bank_cy);
+});
+test("A weight-limited haul carries the governing count through pricing", () => {
+  const truck=run("dump_truck_loads",{basis:"bank",quantity_cy:1000,bank_lb_cy:3200,loose_lb_cy:2560,truck_loose_cy:12,payload_tons:14});
+  const input={bank_cy:1000,swell_pct:25,truck_loose_cy:12,one_way_miles:8,loaded_mph:30,empty_mph:30,load_minutes:5,dump_minutes:3,hourly_rate:120,dump_fee_per_load:10};
+  const price=run("dirt_hauling_cost",{...input,minimum_loads:truck.loads});
+  assert.equal(price.loads_by_volume,105);
+  assert.equal(price.loads,115);
+  near(price.total_cost,10350);
+  assert.throws(()=>run("dirt_hauling_cost",{...input,loaded_mph:0}));
+  assert.throws(()=>run("dirt_hauling_cost",{...input,minimum_loads:2.5}));
+  assert.throws(()=>run("dirt_hauling_cost",{...input,load_minutes:0,dump_minutes:0,one_way_miles:0}));
+});

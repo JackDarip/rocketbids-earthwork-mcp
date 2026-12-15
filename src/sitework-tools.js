@@ -40,7 +40,7 @@ export const catalog = {
     description: "Estimate cut, compacted fill and net haul from matching square cell-center elevation series. For known cut and fill totals use earthwork_balance_haul.",
     fields: { cell_size_ft: positive(), existing_ft: elevations.describe("Existing cell-center elevations in feet, row order."),
       proposed_ft: elevations.describe("Proposed elevations, same order and datum as existing."), shrink_pct, swell_pct },
-    note: "Equal-area cell centers. Same shrink and swell assumed for borrow and native soil. Validate against surveyed surfaces."
+    note: "Equal-area cell centers. A small net here may fall inside the separate balance tool’s 1% tolerance. Same shrink and swell assumed for borrow and native soil. Validate against surveyed surfaces."
   },
   asphalt_tonnage: {
     title: "Asphalt tonnage", page: "asphalt-tonnage",
@@ -63,7 +63,7 @@ export const catalog = {
   pipe_bedding: {
     title: "Pipe bedding", page: "pipe-bedding",
     description: "Calculate bedding rock around a pipe in a constant-width zone. Deduct the pipe OD and include optional waste.",
-    fields: { length_ft, width_in: positive().describe("Zone width in inches."), pipe_od_in,
+    fields: { length_ft, width_in: positive().describe("Constant zone width in inches. For uniformly sloped walls use the mean width across embedment."), pipe_od_in,
       below_in: zeroUp().describe("Bedding below pipe in inches."), cover_in: zeroUp().describe("Bedding above pipe crown in inches."), tons_per_cy: rock, extra_pct },
     note: "Confirm bedding dimensions, pipe OD and rock density against project specifications."
   },
@@ -111,7 +111,7 @@ export function registerSitework(server) {
   for (const [name, spec] of Object.entries(catalog)) {
     const method = "https://rocketbidsai.com/tools/" + spec.page + "-calculator/?utm_source=rocketbids_mcp&utm_medium=referral&utm_campaign=sitework&utm_content=" + name;
     server.registerTool(name, {
-      title: spec.title, description: spec.description, inputSchema: spec.fields,
+      title: spec.title, description: spec.description, inputSchema: z.strictObject(spec.fields),
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
     }, async args => {
       try {
