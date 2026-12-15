@@ -51,16 +51,9 @@ function buildServer(): McpServer {
     "earthwork_balance_haul",
     {
       title: "Earthwork balance and haul",
-      description:
-        "Calculates a construction site's earthwork balance and trucking from quantities the user provides. " +
-        "Takes cut (bank cubic yards), fill (compacted cubic yards), optional strip, shrink and swell percentages, " +
-        "truck type and haul time or distance. Returns bank yards needed for fill, import or export volume, " +
-        "loose yards and tons hauled, truckloads (by volume and by weight, whichever governs), truck-hours, " +
-        "and haul cost if an hourly truck rate is given. Use it when someone asks whether a site imports or " +
-        "exports dirt, how many truckloads a dig or grading job needs, or what the haul will cost. " +
-        "It does not read plans or surfaces; quantities must come from the user.",
+      description: "Use this when cut and compacted fill totals are known and the question is how much borrow to import, excess dirt to export, or how many trucks are needed to finish by a deadline. Applies shrink, swell, optional separate stripping and truck limits. Returns bank and loose yards, loads, truck-hours and optional haul cost. For a stated export only, fill is zero. For a stated borrow-only fill, cut is zero. For an existing stockpile with unit weights use dump_truck_loads. Cannot read plans or surface files.",
       inputSchema: {
-        cut_bank_cy: z.number().min(0).describe("Total cut, in bank (in-place) cubic yards."),
+        cut_bank_cy: z.number().min(0).describe("Usable cut in bank (in-place) cubic yards. Exclude separately reported strip."),
         fill_compacted_cy: z.number().min(0).describe("Total fill, in compacted cubic yards."),
         strip_cy: z.number().min(0).optional().describe("Topsoil or unsuitable material stripped, bank CY. Default 0."),
         strip_export: z.boolean().optional().describe("True if strip is hauled off site (default), false if stockpiled on site."),
@@ -72,7 +65,7 @@ function buildServer(): McpServer {
         truck: z.enum(["tandem_dump", "end_dump", "belly_dump", "custom"]).optional().describe("Truck type. Defaults: tandem_dump 12 CY/14 t, end_dump 20 CY/24 t, belly_dump 22 CY/25 t. Default tandem_dump."),
         truck_loose_cy: z.number().positive().optional().describe("Override heaped capacity in loose CY. Required for custom."),
         truck_payload_tons: z.number().positive().optional().describe("Override legal payload in tons. Required for custom."),
-        round_trip_minutes: z.number().min(0).optional().describe("Round-trip travel time per load, minutes. Use this or one_way_miles."),
+        round_trip_minutes: z.number().min(0).optional().describe("Round-trip travel minutes excluding handling. If cycle already includes all handling, enter the cycle here and set load_dump_minutes to 0. Use this or one_way_miles."),
         one_way_miles: z.number().min(0).optional().describe("One-way haul distance, miles. Used if round_trip_minutes is not given."),
         avg_mph: z.number().positive().optional().describe("Average loaded/empty speed for one_way_miles. Default 30."),
         load_dump_minutes: z.number().min(0).optional().describe("Load, dump and wait time per cycle, minutes. Default 10."),

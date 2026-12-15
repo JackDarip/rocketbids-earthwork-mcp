@@ -24,6 +24,11 @@ class Packaging(unittest.TestCase):
                 self.assertEqual(z.read("assets/logo.png"),artwork)
                 self.assertIn(b"excavation_volume",z.read(SKILL))
                 info = json.loads(z.read("plugin.json"))["extensions"]["com.openai"]
+                interface = info["interface"]
+                self.assertLessEqual(len(interface["shortDescription"]),30)
+                self.assertLessEqual(len(interface["longDescription"]),4000)
+                self.assertLessEqual(len(interface["defaultPrompt"]),3)
+                self.assertTrue(all(len(p)<=128 for p in interface["defaultPrompt"]))
                 self.assertEqual(info["review"]["demo_recording_url"],url)
                 self.assertEqual(len(info["review"]["test_cases"]["positive"]),5)
                 self.assertEqual(len(info["review"]["test_cases"]["negative"]),3)

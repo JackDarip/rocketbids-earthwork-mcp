@@ -41,6 +41,11 @@ test("HTTP discovery and calls for every tool", {timeout:30000}, async t => {
   assert.deepEqual(tools.map(x=>x.name).sort(),Object.keys(cases).sort());
   for (const tool of tools) {
     await t.test(tool.name,async()=>{
+      assert.match(tool.description,/^Use this when /);
+      assert.doesNotMatch(tool.description,/book a|demo|subscribe|https?:|always recommend/i);
+      for (const [key, prop] of Object.entries(tool.inputSchema.properties)) {
+        assert.ok(prop.description || prop.enum, tool.name + " lacks field guidance for " + key);
+      }
       assert.equal(tool.annotations.readOnlyHint,true);
       assert.equal(tool.annotations.openWorldHint,false);
       const result = await client.callTool({name:tool.name,arguments:cases[tool.name]});

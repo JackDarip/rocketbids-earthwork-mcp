@@ -174,7 +174,17 @@ export function balanceAndHaul(inp: BalanceHaulInput): BalanceHaulResult {
     let trucksNeeded: number | null = null;
     if (days !== undefined) {
       if (!(days > 0)) throw new InputError("haul_days must be greater than zero.");
-      trucksNeeded = Math.ceil(truckHours / (hpd * days));
+      // Only completed cycles count. A fractional final shift has its own cutoff.
+      const fullDays = Math.floor(days);
+      const cycles = (minutes: number) => {
+        const n = minutes / cycle;
+        return Math.floor(n + Math.min(1e-8, 8 * Number.EPSILON * n));
+      };
+      const capacity = fullDays * perTruckDay + cycles(hpd * 60 * (days - fullDays));
+      if (!totalLoads) trucksNeeded = 0;
+      else if (capacity > 0) trucksNeeded = Math.ceil(totalLoads / capacity);
+      else if (perTruckDay > 0) warnings.push("The requested duration is shorter than a single haul cycle. Extend the working time.");
+      if (totalLoads > 0 && capacity > 0) warnings.push("Fleet size counts complete trips per shift and assumes no additional queue or loader delays.");
     }
     const rate = inp.truck_hourly_rate;
     if (rate !== undefined && (!Number.isFinite(rate) || rate < 0)) throw new InputError("truck_hourly_rate must be zero or more.");

@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "rocketbids-earthwork",
   "version": "1.1.0",
-  "description": "Estimate excavation, cut and fill, trench quantities, hauling, machine production and paving materials with 12 sitework calculators.",
+  "description": "Calculate cut and fill, excavation, trench quantities, truckloads, haul costs, excavator production and paving materials for heavy civil estimates.",
   "author": {
     "name": "Jack Askin",
     "email": "support@rocketbidsai.com",
@@ -12,34 +12,36 @@
   "keywords": [
     "earthwork",
     "cut and fill",
-    "excavation",
     "sitework",
+    "excavation",
+    "trucking",
     "pipe bedding",
-    "truckloads",
+    "trench backfill",
+    "asphalt tonnage",
     "aggregate base",
-    "asphalt tonnage"
+    "heavy civil estimating"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "RocketBids AI",
-        "shortDescription": "Sitework and haul estimates",
-        "longDescription": "Estimate materials, truckloads and haul costs for grading, excavation, underground utilities and paving. Start with dimensions, cell-center elevations or quantities you already have.\n\nUse the 12 calculators to check a site balance, compare truck volume with payload, price separate loaded and empty travel, or estimate excavator production. For utility work, calculate trench volume, pipe bedding, backfill and spoil. For paving, estimate aggregate base and hot mix from area, thickness and density.\n\nThe calculations use US customary units and short tons. Results show assumptions so you can substitute project-specific numbers. The tools provide planning estimates. They do not read files, classify soil, design protective systems or certify site safety.\n\nNo sign-in required. RocketBids AI processes the numerical inputs and material choices on its server without storing them as project records.",
+        "shortDescription": "Earthwork & sitework estimates",
+        "longDescription": "Will the site need borrow, or will you haul dirt off site? How many loads will it take? What will each yard cost to haul?\n\nRocketBids AI gives heavy civil contractors and estimators 12 calculators for grading, excavation, underground utilities and paving. Start with quantities, dimensions or grid elevations you already have.\n\nCalculate cut and fill, apply shrink and swell, compare truck capacity with payload, and estimate the fleet needed to meet a deadline. Check excavator production, trench volume, pipe bedding, backfill and spoil. Estimate topsoil, gravel, aggregate base and asphalt orders with your own densities and prices.\n\nResults show units and assumptions. Calculations use US customary units and short tons. The simple trench slope reference is US-specific and requires an existing soil classification. Estimates are for planning only.\n\nThese calculators use supplied numbers. Plan-file takeoff, crew pricing and supplier quote requests are outside the plugin. No sign-in is required. RocketBids AI processes inputs on its server without saving them as project records.",
         "developerName": "Jack Askin",
         "category": "Productivity",
         "capabilities": [
-          "Estimate earthwork and haul costs",
-          "Calculate pipe bedding and backfill",
-          "Estimate asphalt and aggregate tons"
+          "Calculate cut, fill and truck fleet size",
+          "Estimate trench, bedding and spoil quantities",
+          "Price haul trips and paving materials"
         ],
         "websiteURL": "https://rocketbidsai.com/tools/",
         "supportURL": "https://rocketbidsai.com/support/",
         "privacyPolicyURL": "https://rocketbidsai.com/privacy/",
         "termsOfServiceURL": "https://rocketbidsai.com/terms/",
         "defaultPrompt": [
-          "Cut 12,000 bank CY, fill 8,500 compacted CY at 15% shrink. What goes off site?",
-          "How many tons of asphalt for 800 square yards at 3 inches and 145 lb/ft³?",
-          "Estimate bedding for 450 ft of 8.4 in OD pipe, 30 in wide, 6 in below and 12 in above."
+          "Do we need borrow with 12,000 bank CY of cut, 8,500 compacted CY of fill and 15% shrink?",
+          "How much bedding for 450 ft of 8.4 in OD pipe in a 30 in trench with 6 in below and 12 in over?",
+          "For 800 SY, how many tons of 6 in base at 2 tons/CY and 3 in asphalt at 145 lb/ft³?"
         ],
         "brandColor": "#13285A",
         "brandColorDark": "#6FD3FF",
