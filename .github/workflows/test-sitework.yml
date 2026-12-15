@@ -1,0 +1,22 @@
+name: Test sitework calculators
+on:
+  push:
+    branches: [feature/sitework-calculators, main]
+    paths: ['src/**', 'test/**', 'package.json', '.github/workflows/test-sitework.yml']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm test
