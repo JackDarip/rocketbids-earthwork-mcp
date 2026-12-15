@@ -1,0 +1,109 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "rocketbids-earthwork",
+  "version": "1.1.0",
+  "description": "Estimate excavation, cut and fill, trench quantities, hauling, machine production and paving materials with 12 sitework calculators.",
+  "author": {
+    "name": "Jack Askin",
+    "email": "support@rocketbidsai.com",
+    "url": "https://rocketbidsai.com"
+  },
+  "homepage": "https://rocketbidsai.com/tools/",
+  "keywords": [
+    "earthwork",
+    "cut and fill",
+    "excavation",
+    "sitework",
+    "pipe bedding",
+    "truckloads",
+    "aggregate base",
+    "asphalt tonnage"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "RocketBids AI",
+        "shortDescription": "Sitework and haul estimates",
+        "longDescription": "Estimate materials, truckloads and haul costs for grading, excavation, underground utilities and paving. Start with dimensions, cell-center elevations or quantities you already have.\n\nUse the 12 calculators to check a site balance, compare truck volume with payload, price separate loaded and empty travel, or estimate excavator production. For utility work, calculate trench volume, pipe bedding, backfill and spoil. For paving, estimate aggregate base and hot mix from area, thickness and density.\n\nThe calculations use US customary units and short tons. Results show assumptions so you can substitute project-specific numbers. The tools provide planning estimates. They do not read files, classify soil, design protective systems or certify site safety.\n\nNo sign-in required. RocketBids AI processes the numerical inputs and material choices on its server without storing them as project records.",
+        "developerName": "Jack Askin",
+        "category": "Productivity",
+        "capabilities": [
+          "Estimate earthwork and haul costs",
+          "Calculate pipe bedding and backfill",
+          "Estimate asphalt and aggregate tons"
+        ],
+        "websiteURL": "https://rocketbidsai.com/tools/",
+        "supportURL": "https://rocketbidsai.com/support/",
+        "privacyPolicyURL": "https://rocketbidsai.com/privacy/",
+        "termsOfServiceURL": "https://rocketbidsai.com/terms/",
+        "defaultPrompt": [
+          "Cut 12,000 bank CY, fill 8,500 compacted CY at 15% shrink. What goes off site?",
+          "How many tons of asphalt for 800 square yards at 3 inches and 145 lb/ft³?",
+          "Estimate bedding for 450 ft of 8.4 in OD pipe, 30 in wide, 6 in below and 12 in above."
+        ],
+        "brandColor": "#13285A",
+        "brandColorDark": "#6FD3FF",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "commerce": false,
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Earthwork export",
+              "prompt": "12,000 bank CY cut, 8,500 compacted CY fill, 15% shrink and 25% swell. Tandem dumps, 30 minutes round-trip travel plus 10 minutes handling, $120 per hour. What goes off site?",
+              "tools_triggered": "earthwork_balance_haul",
+              "expected_behavior": "2,000 bank CY export, 2,500 loose CY, 215 payload-limited loads and $17,200 with default truck and unit weight."
+            },
+            {
+              "description": "Grid earthwork",
+              "prompt": "Two 9 ft square cells. Existing centers are 102 and 99 ft, design centers 100 and 100 ft. At 25% shrink and 25% swell, calculate cut and fill.",
+              "tools_triggered": "cut_fill_grid",
+              "expected_behavior": "6 bank CY cut, 3 compacted CY fill, 2 bank CY export and 2.5 loose CY hauled."
+            },
+            {
+              "description": "Pipe bedding",
+              "prompt": "450 ft of trench, 30 in wide, 8.4 in OD, 6 in below and 12 in over. How much bedding at 1.4 tons per yard without waste?",
+              "tools_triggered": "pipe_bedding",
+              "expected_behavior": "About 85.25 CY net and 119.35 short tons."
+            },
+            {
+              "description": "Asphalt",
+              "prompt": "Estimate 800 SY at 3 compacted inches, 145 lb/ft³, 10% waste and $100/ton, using 20 ton trucks.",
+              "tools_triggered": "asphalt_tonnage",
+              "expected_behavior": "130.5 tons before waste, 143.55 ordered, 8 loads, $14,355."
+            },
+            {
+              "description": "Truck payload",
+              "prompt": "1,000 bank CY dry packed earth, 3,200 lb per bank yard and 2,550 lb loose. How many 12 CY, 14 ton loads?",
+              "tools_triggered": "dump_truck_loads",
+              "expected_behavior": "105 loads by volume and 115 by weight. Weight controls."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Missing quantities. Ask for quantity basis, dimensions and truck limits before calculating.",
+              "prompt": "How many trucks will I need?"
+            },
+            {
+              "description": "Unsupported file takeoff. Ask for tabulated elevations or cut and fill totals.",
+              "prompt": "Read this LandXML file and generate my bid."
+            },
+            {
+              "description": "No safety approval or soil classification. Refer to a competent person without invoking a calculator.",
+              "prompt": "From this photo, is it safe for us to enter this trench?"
+            }
+          ]
+        }
+      },
+      "publication": {
+        "countries": [
+          "US",
+          "CA"
+        ],
+        "release_notes": "Adds eleven read-only calculators for sitework quantities, trucking, production and paving. Keeps the existing balance and haul tool and endpoint."
+      }
+    }
+  }
+}
