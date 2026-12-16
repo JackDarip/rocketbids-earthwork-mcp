@@ -123,6 +123,14 @@ npm start    # serves http://localhost:8787/mcp
 
 `src/engine.ts` is pure functions with no I/O, so you can import it into anything. `src/widget.html` is the result card shown in ChatGPT and other MCP Apps hosts.
 
+## Usage counts
+
+Each tool call writes one log line such as `{"evt":"tool_call","tool":"asphalt_tonnage","ok":true,"ms":3,"client":"claude"}`. `client` is a broad family (chatgpt, claude, cursor, vscode, other, unknown) taken from the request's user agent. No IP address, raw user agent, inputs or results are logged.
+
+To see totals since the server last started, set `USAGE_TOKEN` and open `/usage?key=<token>` (or send `Authorization: Bearer <token>`). With no `USAGE_TOKEN` set, `/usage` returns 404. The logs keep the full history, so search them for `tool_call` to count calls across restarts.
+
+Site visits from each tool arrive with `utm_source=rocketbids_mcp` and `utm_content=<tool name>`.
+
 ## About
 
 Built by [RocketBids AI](https://rocketbidsai.com/), estimating software for heavy civil, sitework and underground utility contractors. Questions or a wrong number: [rocketbidsai.com/support](https://rocketbidsai.com/support/).

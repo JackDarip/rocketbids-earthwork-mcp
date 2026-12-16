@@ -27,7 +27,7 @@ test("HTTP discovery and calls for every tool", {timeout:30000}, async t => {
   const bun = process.env.TEST_BUNDLE === "bun";
   const child = spawn(bun ? "bun" : process.execPath, bun ? ["dist/function.tsx"] :
     ["--experimental-strip-types",process.env.TEST_BUNDLE === "1" ? "dist/function.ts" : "src/server.ts"],{
-    env:{...process.env,PORT:String(port),OPENAI_APPS_CHALLENGE:"fixture"},stdio:["ignore","pipe","inherit"]
+    env:{...process.env,PORT:String(port),OPENAI_APPS_CHALLENGE:"fixture",USAGE_TOKEN:"usage-fixture"},stdio:["ignore","pipe","inherit"]
   });
   const client = new Client({name:"calculator-tests",version:"1.0.0"});
   t.after(async()=>{ child.kill(); await client.close(); });
@@ -69,4 +69,15 @@ test("HTTP discovery and calls for every tool", {timeout:30000}, async t => {
   }
   const bad = await client.callTool({name:"trench_slope",arguments:{...cases.trench_slope,depth_ft:25}});
   assert.equal(bad.isError,true);
+  assert.equal((await fetch(base+"/usage")).status,401);
+  assert.equal((await fetch(base+"/usage?key=wrong")).status,401);
+  const usage = await (await fetch(base+"/usage",{headers:{authorization:"Bearer usage-fixture"}})).json();
+  assert.equal(usage.total_calls,Object.keys(cases).length+1);
+  for (const name of Object.keys(cases)) {
+    const row = usage.tools.find(r=>r.tool===name);
+    assert.ok(row, "no usage row for " + name);
+    assert.equal(row.calls, name==="trench_slope" ? 2 : 1);
+    assert.equal(row.errors, name==="trench_slope" ? 1 : 0);
+  }
+  assert.equal((await fetch(base+"/usage?key=usage-fixture")).status,200);
 });

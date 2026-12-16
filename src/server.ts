@@ -5,6 +5,7 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { z } from "zod";
 import { balanceAndHaul, InputError, type BalanceHaulResult } from "./engine.ts";
 import { catalog, registerSitework } from "./sitework-tools.js";
+import { countToolCalls, usageClientFamily, usageReport, usageTokenMatches } from "./usage.ts";
 
 const VERSION = "1.1.0";
 const WIDGET_URI = "ui://rocketbids/earthwork-balance-haul-v1.html";
@@ -30,8 +31,9 @@ function summarize(r: BalanceHaulResult): string {
   return lines.join("\n");
 }
 
-function buildServer(): McpServer {
+function buildServer(client: string): McpServer {
   const server = new McpServer({ name: "rocketbids-earthwork", version: VERSION });
+  countToolCalls(server, client);
 
   server.registerResource(
     "earthwork-balance-haul-widget",
@@ -112,8 +114,17 @@ app.get("/.well-known/openai-apps-challenge", (_req, res) => {
   res.type("text/plain").send(t.trim());
 });
 
+// Per-calculator usage counts since this instance started. Off unless USAGE_TOKEN is set in Railway.
+app.get("/usage", (req, res) => {
+  if (!process.env.USAGE_TOKEN) { res.status(404).json({ error: "Not found" }); return; }
+  const auth = req.get("authorization") || "";
+  const given = auth.startsWith("Bearer ") ? auth.slice(7) : typeof req.query.key === "string" ? req.query.key : undefined;
+  if (!usageTokenMatches(given)) { res.status(401).json({ error: "Unauthorized" }); return; }
+  res.set("Cache-Control", "no-store").json(usageReport());
+});
+
 app.post("/mcp", async (req, res) => {
-  const server = buildServer();
+  const server = buildServer(usageClientFamily(req.get("user-agent")));
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   res.on("close", () => { transport.close(); server.close(); });
   try {
