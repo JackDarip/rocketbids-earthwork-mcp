@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
 
-const MODULES = ["engine.ts", "sitework.js", "sitework-tools.js", "server.ts"];
+const MODULES = ["engine.ts", "sitework.js", "sitework-tools.js", "usage.ts", "server.ts"];
 const external = new Map(); // import line -> true, kept once at the top
 
 function strip(src, name) {
